@@ -3,6 +3,8 @@
 using namespace std;
 
 const int MAX = 10;
+int traverse[MAX];
+int path[MAX];
 
 int arr[MAX][MAX];
 char name[MAX];
@@ -78,16 +80,117 @@ bool bipartite()
 }
 void displaySets()
 {
-    cout << "Set 1....";
+    cout << "Group 1: ";
     for(int i=0; i<n; i++)
         if(color[i] == 0)
             cout << name[i] << " "<<endl;
 
-    cout << "Set 2: ";
+    cout << "Group 2: ";
     for(int i=0; i<n; i++)
         if(color[i] == 1)
             cout << name[i] << " "<<endl;
     cout << endl;
+}
+
+
+bool hamaltonian(int pos)
+{
+    if(pos == n)
+        return true;
+
+    int u = path[pos-1];
+
+    for(int v=0; v<n; v++)
+    {
+        if(arr[u][v] == 1 && !traverse[v])
+        {
+            traverse[v] = 1;
+            path[pos] = v;
+
+            if(hamaltonian(pos+1))
+                return true;
+
+            traverse[v] = 0;
+        }
+    }
+
+    return false;
+}
+
+bool findPath()
+{
+    for(int start=0; start<n; start++)
+    {
+        for(int i=0; i<n; i++)
+            traverse[i] = 0;
+
+        path[0] = start;
+        traverse[start] = 1;
+
+        if(hamaltonian(1))
+            return true;
+    }
+
+    return false;
+}
+
+bool hamCircuit(int pos)
+{
+    if(pos == n)
+        return arr[path[n-1]][path[0]] == 1;
+
+    int u = path[pos-1];
+
+    for(int v=0; v<n; v++)
+    {
+        if(arr[u][v] == 1 && !traverse[v])
+        {
+            traverse[v] = 1;
+            path[pos] = v;
+
+            if(hamCircuit(pos+1))
+                return true;
+
+            traverse[v] = 0;
+        }
+    }
+
+    return false;
+}
+
+bool findCircuit()
+{
+    for(int start=0; start<n; start++)
+    {
+        for(int i=0; i<n; i++)
+            traverse[i] = 0;
+
+        path[0] = start;
+        traverse[start] = 1;
+
+        if(hamCircuit(1))
+            return true;
+    }
+
+    return false;
+}
+
+void printPath(bool circuit)
+{
+    cout << "....";
+    for(int i=0; i<n; i++)
+        cout << name[path[i]] << "->";
+
+    if(circuit)
+        cout << name[path[0]];
+
+    cout << "...." << endl;
+}
+
+void makeHamiltonian()
+{
+    addEdge(5,2);
+    cout << "Edges from F to C are added...."<<endl;
 }
 
 void makeBipartite()
@@ -128,8 +231,9 @@ int main()
     {
         cout << "***** Question 2.....Make Graphs and check *****"<<endl;
         cout << "1.Bipartite verify and Make it Bipartite(if not)"<<endl;
-        cout << " 2. Display Matrix"<<endl;
-        cout << " 3. End"<<endl;
+        cout << "2. Hamiltonian Path and Circuit\n";
+        cout << " 3. Display Matrix"<<endl;
+        cout << " 4. End"<<endl;
         cout << "Please Enter yourchoice..... ";
         cin >> choice;
 
@@ -149,17 +253,46 @@ int main()
                 makeBipartite();
                 if(bipartite())
                 {
-                    cout << "Graph is now Bipartite\n";
+                    cout << "yes Graph is Bipartite Now"<<endl;
                     displaySets();
                 }
             }
         }
-        else if(choice == 2)
+        else if(choice == 3)
         {
             displayMatrix();
         }
+        else if(choice == 2)
+{
+    if(findPath())
+    {
+        cout << "Hamiltonian Path: ";
+        printPath(false);
+    }
+    else
+        cout << " Not Hamiltonian Path\n";
 
-    }while(choice != 3);
+    if(findCircuit())
+    {
+        cout << "Hamiltonian Circuit..... ";
+        printPath(true);
+    }
+    else
+    {
+        cout << "Not Hamiltonian Circuit\n";
+
+        makeHamiltonian();
+
+        if(findCircuit())
+        {
+            cout << "Circuit after modification: ";
+            printPath(true);
+        }
+
+        cout << "Cheking Bipartite..... "<< (bipartite() ? "Yes" : "No") << endl;
+    }
+}
+    }while(choice != 4);
 
     return 0;
 }
