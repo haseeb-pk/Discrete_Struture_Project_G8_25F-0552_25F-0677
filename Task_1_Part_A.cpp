@@ -11,7 +11,7 @@ using namespace std;
 const int MAX_STEPS = 100;
 
 
-// ---------- Character helpers ----------
+// Character helpers 
 bool is_variable(char ch)        { return ch >= 'a' && ch <= 'z'; }
 bool is_constant(char ch)        { return ch == 'T' || ch == 'F'; }
 bool is_operand(char ch)         { return is_variable(ch) || is_constant(ch); }
@@ -34,7 +34,7 @@ void replace_part(string &formula, int start, int end, string text) {
 }
 
 
-// ---------- Input cleaning ----------
+//  Input cleaning 
 // Remove spaces, turn "<->" into '=' and "->" into '>'.
 string convert_symbols(string raw_input) {
    string cleaned = "";
@@ -49,7 +49,7 @@ string convert_symbols(string raw_input) {
 }
 
 
-// ---------- Validation ----------
+// Validation 
 // Prints the reason and returns false if the input is bad.
 // If it is good, "variables" gets the distinct variable letters.
 bool validate_input(string formula, string &variables) {
@@ -132,7 +132,7 @@ bool validate_input(string formula, string &variables) {
 }
 
 
-// ---------- Full bracketing (precedence ~ , & , | , -> , <->) ----------
+//  Full bracketing (precedence ~ , & , | , -> , <->) 
 int precedence_of(char op) {
    if (op == '~') return 5;
    if (op == '&') return 4;
@@ -207,7 +207,7 @@ string add_brackets(string formula) {
 }
 
 
-// ---------- Helpers to look inside a bracketed string ----------
+//  Helpers to look inside a bracketed string
 int find_matching_bracket(string formula, int open_pos) {
    int depth = 0;
    for (int pos = open_pos; pos < formula.length(); pos++) {
@@ -260,9 +260,7 @@ bool negation_at(string formula, int start_pos, int &end_pos, string &inner_part
    inner_part = formula.substr(start_pos + 1, end_pos - start_pos);
    return true;
 }
-
-
-// ---------- THE 13 LAWS ----------
+// THE 13 LAWS 
 // Each law finds its pattern, applies it ONCE and returns true.
 // If the pattern is not found anywhere, it returns false.
 
