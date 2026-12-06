@@ -11,6 +11,15 @@ char name[MAX];
 int n = 7;
 int color[MAX];
 
+struct Edge
+{
+    int u, v, w;
+};
+
+Edge edges[30];
+int ec = 0;
+int parent[MAX];
+
 void addEdge(int x, int y)
 {
     arr[x][y] = 1;
@@ -193,6 +202,7 @@ void makeHamiltonian()
     cout << "Edges from F to C are added...."<<endl;
 }
 
+
 void makeBipartite()
 {
     int E = 4;
@@ -212,6 +222,123 @@ void makeBipartite()
     cout << "E to G Edge is breaked and added using E to M then M to G....."<<endl;
 }
 
+
+void buildEdges()
+{
+    ec = 0;
+
+    for(int i=0; i<n; i++)
+    {
+        for(int j=i+1; j<n; j++)
+        {
+            if(arr[i][j] == 1)
+            {
+                int w = 0;
+
+                if(i==0 && j==1) w=4;
+                if(i==0 && j==2) w=6;
+                if(i==1 && j==3) w=5;
+                if(i==2 && j==3) w=3;
+                if(i==3 && j==4) w=8;
+                if(i==4 && j==5) w=2;
+                if(i==5 && j==6) w=7;
+                if(i==4 && j==7) w=3;
+                if(i==6 && j==7) w=4;
+                if(i==2 && j==5) w=9;
+
+                edges[ec].u = i;
+                edges[ec].v = j;
+                edges[ec].w = w;
+
+                ec++;
+            }
+        }
+    }
+}
+
+// Sort edges by weight
+void sortEdges()
+{
+    for(int i=0; i<ec-1; i++)
+    {
+        for(int j=0; j<ec-i-1; j++)
+        {
+            if(edges[j].w > edges[j+1].w)
+            {
+                Edge temp = edges[j];
+                edges[j] = edges[j+1];
+                edges[j+1] = temp;
+            }
+        }
+    }
+}
+
+// Find parent
+int find(int x)
+{
+    if(parent[x] == x)
+        return x;
+
+    parent[x] = find(parent[x]);
+    return parent[x];
+}
+
+// Join sets
+void unite(int a, int b)
+{
+    int x = find(a);
+    int y = find(b);
+
+    parent[x] = y;
+}
+
+// Kruskal mst
+void kruskal()
+{
+    buildEdges();
+    sortEdges();
+
+    for(int i=0; i<n; i++)
+        parent[i] = i;
+
+    int total = 0;
+    int count = 0;
+
+    cout << "\n***** Kruskal mst *****\n";
+    cout << "Edges considered\n";
+
+    for(int i=0; i<ec; i++)
+    {
+        int u = edges[i].u;
+        int v = edges[i].v;
+        int w = edges[i].w;
+
+        if(find(u) != find(v))
+        {
+            unite(u,v);
+
+            cout << name[u] << "to " << name[v]
+                 << " ..... " << w << "..... Valid"<<endl;
+
+            total += w;
+            count++;
+        }
+        else
+        {
+            cout << name[u] << " to " << name[v]
+                 << " ...." << w << ".... InValid"<<endl;
+        }
+
+        if(count == n-1)
+            break;
+    }
+
+    if(count == n-1)
+        cout << "\nMst total weight = " << total << endl;
+    else
+        cout << "No spanning tree exists"<<endl;
+}
+
 int main()
 {
     for(int i=0; i<7; i++)
@@ -229,13 +356,14 @@ int main()
     int choice;
     do
     {
-        cout << "***** Question 2.....Make Graphs and check *****"<<endl;
-        cout << "1.Bipartite verify and Make it Bipartite(if not)"<<endl;
-        cout << "2. Hamiltonian Path and Circuit\n";
-        cout << " 3. Display Matrix"<<endl;
-        cout << " 4. End"<<endl;
-        cout << "Please Enter yourchoice..... ";
-        cin >> choice;
+       cout << "***** Question 2.....Make Graphs and check *****"<<endl;
+    cout << "1. Bipartite verify and make it Bipartite"<<endl;
+    cout << "2. Hamiltonian Path and Circuit"<<endl;
+    cout << "3. Kruskal mst"<<endl;
+    cout << "4. Display Matrix"<<endl;
+    cout << "5. End"<<endl;
+    cout << "Please Enter your choice..... ";
+    cin >> choice;
 
         if(choice == 1)
         {
@@ -258,11 +386,14 @@ int main()
                 }
             }
         }
-        else if(choice == 3)
-        {
-            displayMatrix();
-        }
-        else if(choice == 2)
+       else if(choice == 3)
+{
+    kruskal();
+}
+else if(choice == 4)
+{
+    displayMatrix();
+}
 {
     if(findPath())
     {
@@ -292,7 +423,7 @@ int main()
         cout << "Cheking Bipartite..... "<< (bipartite() ? "Yes" : "No") << endl;
     }
 }
-    }while(choice != 4);
+    }while(choice != 5);
 
     return 0;
 }
